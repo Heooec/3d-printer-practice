@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자료 자동 점검 (3D프린터)</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid #ccc; padding: 3px 8px; vertical-align: top; }
+  .ok { color: #0a7a2f; font-weight: 600; }
+  .ng { color: #c0262d; font-weight: 600; }
+</style>
+<script type="importmap">
+{
+ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "./js/app.js": "./js/app.js?v=a5a5c221",
+  "./js/data/drawings.js": "./js/data/drawings.js?v=ca4233a3",
+  "./js/data/inv_index.js": "./js/data/inv_index.js?v=49858095",
+  "./js/fit.js": "./js/fit.js?v=ec0e5b5e",
+  "./js/inv.js": "./js/inv.js?v=82454fea",
+  "./js/print.js": "./js/print.js?v=6a45ac68",
+  "./js/tests.js": "./js/tests.js?v=316dea41",
+  "./js/viewer.js": "./js/viewer.js?v=6da27d7e"
+ }
+}
+</script>
+</head>
+<body>
+<h1>3D프린터 실기 연습실 — 자료 자동 점검</h1>
+<p>도면 27개의 끼워맞춤 값(짝 치수 ∓ 틈), 따라하기 자료(JSON·그림·PDF), 3D 모델(STL)이 모두 있는지 확인합니다.</p>
+<p id="sum">점검 중…</p>
+<table id="t"><thead><tr><th>번호</th><th>끼워맞춤</th><th>따라하기</th><th>그림·PDF</th><th>STL</th><th>메모</th></tr></thead><tbody></tbody></table>
+<script type="module" src="js/tests.js?v=316dea41"></script>
+</body>
+</html>
