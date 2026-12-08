@@ -79,7 +79,17 @@ const STEPS = `<div class="steps">
 function orientHtml(d) {
   const o = d.orient;
   if (!o) return '';
-  return `<div class="card p3-orient"><h3>출력 방향 추천 — ${o.desc}</h3>
+  const q = o.pose, li = (x) => `<li>${x}</li>`;
+  const pose = q ? `<div class="p3-pose"><h4>${q.moved ? `출력 자세 — ${q.move} 출력` : '출력 자세 — 조립 모양 그대로 출력'}</h4>
+      <ul class="p3-orsn">${q.lines.map(li).join('')}</ul>
+      ${q.moved ? `<div class="ibox tip"><h4>인벤터에서 출력 자세로 바꾸기 (STL 내보내기 전에)</h4><div><ol>${q.inv.map(li).join('')}</ol></div></div>` : ''}
+      <div class="p3-simrow${q.simAsm ? '' : ' one'}">${q.simAsm ? `<figure><img src="${q.simAsm}" alt="조립 모양 그대로 출력한 시뮬레이션" loading="lazy"><figcaption>조립 모양 그대로 출력하면</figcaption></figure>` : ''}
+        <figure><img src="${q.sim}" alt="추천 출력 자세 시뮬레이션" loading="lazy"><figcaption><b>${q.moved ? '출력 자세 (추천)' : '조립 모양 그대로 (추천)'}</b></figcaption></figure></div>
+      <p class="small muted" style="text-align:center">${q.legend}</p>
+      <div class="p3-otab">${q.table}</div>
+      <p class="small muted">${q.method}</p></div>` : '';
+  return `<div class="card p3-orient"><h3>출력 자세 · 방향 추천 — ${o.desc}</h3>
+    ${pose}
     <p class="muted">${o.principle}</p>
     <div class="p3-orow"><figure><img src="${o.img}" alt="추천 출력 방향" loading="lazy">
       <figcaption>왼쪽: 바닥에 놓은 모습 · 오른쪽: 아래에서 본 모습<br>

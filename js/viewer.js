@@ -11,7 +11,7 @@ export function mountViewer(host, d) {
     <div class="v3d-bar">
       <button class="btn sm on" data-m="asm">조립</button><button class="btn sm" data-m="exp">분해</button>
       <button class="btn sm" data-m="p1">부품①</button><button class="btn sm" data-m="p2">부품②</button>
-      <button class="btn sm" data-m="xr" title="부품① 을 반투명하게">투명</button>${d.orient ? '<button class="btn sm" data-m="out" title="추천 출력 방향으로 바닥에 놓기">출력 방향</button>' : ''}</div>
+      <button class="btn sm" data-m="xr" title="부품① 을 반투명하게">투명</button>${d.orient ? '<button class="btn sm" data-m="out" title="추천 출력 자세 · 방향으로 바닥에 놓기">출력 방향</button>' : ''}</div>
     <div class="v3d-legend"><i class="c1"></i>부품① <i class="c2"></i>부품②</div>
     <div class="v3d-hint">드래그: 회전 · 휠/핀치: 확대 · 오른쪽 드래그(두 손가락): 이동</div></div>`;
   const canvas = host.querySelector('canvas');
@@ -34,6 +34,22 @@ export function mountViewer(host, d) {
   const pivot = new THREE.Group(); scene.add(pivot);
   const qOut = new THREE.Quaternion(), qId = new THREE.Quaternion();
   let grid = null, outT = 0, outK = 0;
+  // 출력 자세: 부품② 를 핀 축으로 돌리거나(th°) 홈을 따라 밀어(t) 두 부품을 떨어뜨림 (tools/p3d/pose.py)
+  const pose = d.orient && d.orient.pose && d.orient.pose.moved ? d.orient.pose : null;
+  const T4 = (v) => new THREE.Matrix4().makeTranslation(v.x, v.y, v.z);
+  const poseMatrix = (k) => {
+    if (!pose) return new THREE.Matrix4();
+    const c = new THREE.Vector3(...(pose.c || [0, 0, 0])), t = new THREE.Vector3(...pose.t).multiplyScalar(k);
+    const R = new THREE.Matrix4();
+    if (pose.axis && pose.th) R.makeRotationAxis(new THREE.Vector3(...pose.axis).normalize(), THREE.MathUtils.degToRad(pose.th * k));
+    if (pose.pin2 === false) return T4(c).multiply(R).multiply(T4(t.clone().sub(c)));   // 핀이 부품①: X' = R(X - c + t) + c
+    return T4(c.clone().add(t)).multiply(R).multiply(T4(c.clone().negate()));            // 핀이 부품②: X' = R(X - c) + c + t
+  };
+  const place2 = (k) => {
+    const m = meshes[1]; if (!m?.userData.base) return;
+    const p = m.userData.base.clone().addScaledVector(dir, explode * dist);
+    m.matrix.copy(T4(p).multiply(poseMatrix(k))); m.matrixWorldNeedsUpdate = true;
+  };
 
   const resize = () => {
     const w = canvas.clientWidth || 600, h = canvas.clientHeight || 400;
@@ -60,6 +76,7 @@ export function mountViewer(host, d) {
     dir = b2.clone().sub(b1); if (dir.length() < 1) dir.set(0, 1, 0); dir.normalize();
     dist = Math.max(sz.x, sz.y, sz.z) * 0.9;
     meshes[1].userData.base = meshes[1].position.clone();
+    meshes[1].matrixAutoUpdate = false; place2(0);
     const r = Math.max(sz.x, sz.y, sz.z);
     camera.position.set(r * 1.3, r * 1.1, r * 1.9); camera.near = r / 50; camera.far = r * 50; camera.updateProjectionMatrix();
     controls.target.set(0, 0, 0); controls.update();
@@ -67,9 +84,9 @@ export function mountViewer(host, d) {
       const k = d.orient.key, v = new THREE.Vector3();
       v.setComponent('xyz'.indexOf(k[1]), k[0] === '+' ? 1 : -1);
       qOut.setFromUnitVectors(v, new THREE.Vector3(0, -1, 0));
-      pivot.quaternion.copy(qOut); pivot.updateMatrixWorld(true);
+      place2(1); pivot.quaternion.copy(qOut); pivot.updateMatrixWorld(true);
       const ob = new THREE.Box3().setFromObject(pivot);
-      pivot.quaternion.identity(); pivot.updateMatrixWorld(true);
+      place2(0); pivot.quaternion.identity(); pivot.updateMatrixWorld(true);
       const gs = Math.ceil(Math.max(ob.max.x - ob.min.x, ob.max.z - ob.min.z) / 10 + 3) * 10;
       grid = new THREE.Group();
       const plate = new THREE.Mesh(new THREE.PlaneGeometry(gs, gs), new THREE.MeshBasicMaterial({ color: 0xcfe6c8, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
@@ -103,8 +120,8 @@ export function mountViewer(host, d) {
     if (!alive) return;
     raf = requestAnimationFrame(loop);
     explode += (target - explode) * 0.12;
-    if (meshes[1]?.userData.base) meshes[1].position.copy(meshes[1].userData.base).addScaledVector(dir, explode * dist);
     outK += (outT - outK) * 0.1;
+    place2(outK);
     pivot.quaternion.slerpQuaternions(qId, qOut, outK);
     if (grid) { grid.visible = outK > 0.02; grid.children[0].material.opacity = 0.55 * outK; }
     controls.update();
