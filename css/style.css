@@ -315,7 +315,7 @@ select, input[type=number] { font: inherit; padding: 5px 10px; border: 1px solid
 details summary { cursor: pointer; color: var(--brand); }
 .v3d { position: relative; height: min(62vh, 520px); border: 1px solid var(--line); border-radius: var(--radius); background: radial-gradient(circle at 50% 40%, var(--panel), var(--bg)); overflow: hidden; }
 .v3d canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-.v3d-bar { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+.v3d-bar { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 16px); display: flex; gap: 4px; flex-wrap: wrap; }
 .v3d-hint { position: absolute; bottom: 6px; left: 10px; font-size: .78rem; color: var(--muted); }
 .sec2d svg { width: 100%; height: auto; }
 
@@ -658,6 +658,8 @@ details summary { cursor: pointer; color: var(--brand); }
 .invfig .del { stroke: #e53935; stroke-width: 3; fill: none; stroke-dasharray: 9 6; }
 .invfig .bnd { stroke: #4f9a1f; stroke-width: 3.4; fill: none; stroke-dasharray: 3 5; stroke-linecap: round; }
 .invfig .cl { stroke: #9aa5ad; stroke-width: .9; fill: none; stroke-dasharray: 10 3 2 3; }
+.invfig .ax { stroke: #3d7fa6; stroke-width: 1.2; fill: none; stroke-dasharray: 7 5; }
+.invfig .tax { font-size: 15px; font-weight: 700; fill: #3d7fa6; }
 .invfig .dim { stroke: #c0392b; stroke-width: 1.3; fill: none; }
 .invfig .ext { stroke: #c0392b; stroke-width: .9; fill: none; }
 .invfig .lead { stroke: #5b6770; stroke-width: 1.2; fill: none; }
@@ -1136,7 +1138,7 @@ main.op-app:focus-visible { outline: none; }
 .ilg.c1, .ilg.c2 { width: 14px; height: 12px; border: 2px solid #2f3b43; border-radius: 3px; background: #dfe4e8; }
 .ilg.c2 { border-color: #1565c0; background: #d6e6f8; }
 /* 3D 보기 */
-.v3d-legend { position: absolute; top: 10px; right: 12px; font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.v3d-legend { position: absolute; bottom: 10px; right: 12px; pointer-events: none; font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: 4px; }
 .v3d-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 6px; }
 .v3d-legend .c1 { background: #b9c3cc; } .v3d-legend .c2 { background: #e9d64a; }
 .v3d-err { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ng); }
@@ -1145,3 +1147,22 @@ main.op-app:focus-visible { outline: none; }
 .p3-check li { padding: 5px 0 5px 28px; position: relative; border-bottom: 1px dashed var(--line); }
 .p3-check li::before { content: "✓"; position: absolute; left: 4px; color: var(--brand); font-weight: 800; }
 .p3-check.bad li::before { content: "!"; color: var(--warn); left: 9px; }
+
+/* 출력 방향 추천 */
+.p3-orient { margin-top: 20px; }
+.p3-orow { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.p3-orow figure { margin: 0; text-align: center; }
+.p3-orow img { width: 100%; height: auto; }
+.p3-orow figcaption { font-size: .82rem; color: var(--muted); }
+.p3-orsn { margin: 0 0 14px; padding-left: 1.1em; display: grid; gap: 6px; font-size: .93rem; }
+.olg { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; font-size: .8rem; }
+.olg::before { content: ''; width: 11px; height: 11px; border-radius: 3px; }
+.olg.g::before { background: #b3bac4; } .olg.y::before { background: #fcd12a; }
+.olg.r::before { background: #e64c47; } .olg.p::before { background: #9e5cdb; }
+.p3-otab { overflow-x: auto; margin-top: 14px; }
+table.otab { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 520px; }
+table.otab th, table.otab td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+table.otab th { background: #eef5ea; font-weight: 600; }
+table.otab tr.best td { background: #fdf6d3; font-weight: 600; }
+table.otab th small { display: block; font-weight: 400; font-size: .74rem; color: #5b6770; }
+@media (max-width: 760px) { .p3-orow { grid-template-columns: minmax(0, 1fr); } }

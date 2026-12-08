@@ -75,6 +75,21 @@ const STEPS = `<div class="steps">
         <div class="step"><span class="rule"></span><small>STEP 03</small><h3>인벤터 모델링</h3><p>스케치 → 돌출 → 모깎기, 조립 메이트와 간섭 검사.</p></div>
         <div class="step"><span class="rule"></span><small>STEP 04</small><h3>STL · 출력</h3><p>STL 내보내기, 3DWOX 슬라이싱, 출력과 후처리.</p></div>
       </div>`;
+// 출력 방향 추천 (tools/p3d/orient.py 계산 결과)
+function orientHtml(d) {
+  const o = d.orient;
+  if (!o) return '';
+  return `<div class="card p3-orient"><h3>출력 방향 추천 — ${o.desc}</h3>
+    <p class="muted">${o.principle}</p>
+    <div class="p3-orow"><figure><img src="${o.img}" alt="추천 출력 방향" loading="lazy">
+      <figcaption>왼쪽: 바닥에 놓은 모습 · 오른쪽: 아래에서 본 모습<br>
+      <span class="olg g">부품①</span> <span class="olg y">부품②</span> <span class="olg r">서포트가 생기는 면</span> <span class="olg p">가로로 눕는 틈(0.5)</span></figcaption></figure>
+      <div><ul class="p3-orsn">${o.reasons.map((x) => `<li>${x}</li>`).join('')}</ul>
+      <a class="btn sm" href="${dHref(d, '3d')}">3D 모델에서 '출력 방향' 눌러 보기 →</a></div></div>
+    <div class="p3-otab">${o.table}</div>
+    <p class="small muted">${o.method}</p></div>`;
+}
+
 const invDone = (d) => { const p = invProgress(store, d); return !!p && p.done >= p.n; };
 
 // ---------- 첫 화면 (목록)
@@ -284,10 +299,10 @@ function pageDrawing(d, tab0, invStep = 0) {
         <div class="card"><h3>출력 전에 확인</h3><ol class="isteps">
           <li>STL 단위 <b>밀리미터</b>, 구조 <b>하나의 파일</b> — 3DWOX 에서 크기가 ${d.size} 쯤인지</li>
           <li>슬라이싱 미리보기에서 <b>${d.gap} 틈</b>이 막히지 않았는지 층을 넘겨 확인</li>
-          <li>떠 있는 곳에 <b>서포트</b>, 바닥 보조(브림/래프트)</li>
+          <li>고급 모드: 서포트 <b>생성 위치</b> 켜기 · 베드 고정 <b>래프트</b> · 레이어 0.20 · 채움 15 %</li>
           <li>예상 출력 시간이 시험 시간 안에 드는지</li>
           <li>출력 후 서포트 제거 → 부품② 를 살살 움직여 보기</li></ol>
-          <a class="btn" href="#/print">출력 준비 · 점검표 전체 보기 →</a></div></div>`;
+          <a class="btn" href="#/print">출력 준비 · 점검표 전체 보기 →</a></div></div>${orientHtml(d)}`;
     }
   };
   $$('.tabs button').forEach((b) => b.onclick = () => show(b.dataset.t));

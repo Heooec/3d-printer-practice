@@ -37,23 +37,23 @@ export function printPageHtml({ wave, leaves }) {
       </div>
     </section>
     <section class="sec">
-      <div class="sec-h"><span class="rule"></span><h2>2. 3DWOX Desktop 슬라이싱</h2><p class="muted">메뉴 이름 · 기본값은 버전에 따라 다를 수 있습니다. 시험장 PC 의 버전을 미리 확인하세요.</p></div>
+      <div class="sec-h"><span class="rule"></span><h2>2. 3DWOX Desktop 슬라이싱</h2><p class="muted">3DWOX Desktop (x64 build) · 프로파일 Sindoh PLA 화면 기준. 시험장 PC 의 버전 · 감독관 지시가 다르면 그것을 따르세요.</p></div>
       <div class="two">
         <div class="card"><ol class="isteps">
-          <li>프린터 기종 · 필라멘트 · 노즐 지름을 맞추고 STL 을 <b>불러오기</b>(끌어다 놓기도 됨).</li>
-          <li><b>출력 방향</b>: 넓고 평평한 면이 바닥에 오게, 떠 있는 곳이 적게 돌립니다. 도면마다 '출력 정보' 탭에 추천 방향이 있어요.</li>
-          <li><b>서포트</b>: 떠 있는 면 · 핀 아래에 생기게. 틈(0.5) 안에 서포트가 꽉 차면 떼기 어려우니 미리보기로 확인.</li>
-          <li><b>바닥 보조</b>: 브림 또는 래프트 — 바닥이 좁거나 휘기 쉬우면.</li>
-          <li><b>슬라이싱</b> → 미리보기로 층을 넘겨 보며 <b>틈이 막히지 않았는지</b>, <b>예상 출력 시간</b>이 시험 시간 안인지 확인 → 출력 파일 저장.</li></ol></div>
-        <div class="card"><h3>값 예 (PLA)</h3><table class="kv">
-          <tr><th>레이어 높이</th><td>0.2 mm</td></tr>
-          <tr><th>채우기(내부 밀도)</th><td>15 ~ 20 %</td></tr>
-          <tr><th>벽(외곽선)</th><td>2 ~ 3 겹</td></tr>
-          <tr><th>노즐 온도</th><td>200 ~ 210 °C</td></tr>
-          <tr><th>베드 온도</th><td>50 ~ 60 °C</td></tr>
-          <tr><th>서포트</th><td>켬 (떠 있는 면 · 핀 아래)</td></tr>
-          <tr><th>바닥 보조</th><td>브림 또는 래프트</td></tr></table>
-          <p class="small muted">장비 · 필라멘트 · 시험장 지시가 우선입니다.</p></div>
+          <li>메뉴 <b>설정 › 프린터 설정</b>에서 시험장 프린터 기종인지 확인합니다.</li>
+          <li>왼쪽 <b>LOAD</b> (또는 <b>파일 › 모델 불러오기</b>, Ctrl+O)로 STL 을 엽니다. 왼쪽 아래 축 표시처럼 <b>Z 가 위</b>라서 인벤터 STL 은 <b>뒷면이 바닥</b>인 채로 놓입니다.</li>
+          <li><b>출력 방향</b>: 오른쪽 도구 막대 <b>회전</b>(둥근 화살표) 아이콘으로 돌리고, <b>이동</b>(십자 화살표)으로 베드 가운데에 둡니다. 조립된 채로 출력하므로 <b>끼워맞춤 틈(0.5)이 세로 벽</b>이 되게 놓는 것이 먼저입니다(틈이 가로면 위 면이 처지거나 틈 속 서포트 때문에 붙음). 도면마다 '출력 정보' 탭에 6방향을 계산한 추천 방향과 그림이 있어요.</li>
+          <li>메뉴 <b>모드 › 고급 모드</b> → 왼쪽 <b>SETTINGS</b>. 프로파일 <b>Sindoh PLA</b>, 카트리지(1) 에서 오른쪽 표처럼 맞추고 <b>확인</b>.</li>
+          <li>오른쪽 아래 <b>PRINT</b> 로 슬라이싱 → <b>예상 출력 시간</b>이 시험 시간 안인지, 층 미리보기에서 <b>틈이 막히지 않았는지</b> 확인 → <b>파일 › 출력</b>(Ctrl+P) 또는 <b>파일 › G-code 저장하기</b>.</li></ol></div>
+        <div class="card"><h3>고급 모드 값 (Sindoh PLA)</h3><table class="kv">
+          <tr><th>품질 / 외곽</th><td>레이어 높이 · 바닥 레이어 높이 <b>0.20</b> · 외벽 두께 · 윗면/아랫면 두께 <b>0.80</b></td></tr>
+          <tr><th>재질</th><td>노즐 온도 <b>200 °C</b> · 베드 온도 <b>60 °C</b></td></tr>
+          <tr><th>서포트</th><td>생성 위치: 기본 '사용 안 함' → <b>서포트 만들기</b>로 바꿈</td></tr>
+          <tr><th>베드 고정</th><td>베드 고정 타입 <b>래프트 (Raft)</b> (기본)</td></tr>
+          <tr><th>내부 채움 / 속도</th><td>채우기 밀도 <b>15 %</b> · 프린트 속도 <b>40 mm/s</b> (첫 레이어 10)</td></tr>
+          <tr><th>리트랙션 / 냉각</th><td>켬 (기본값 그대로)</td></tr>
+          <tr><th>기타</th><td>형상 오류 보정: 형상 통합 옵션 A 만 체크 (기본)</td></tr></table>
+          <p class="small muted">서포트 생성 위치 목록에 바닥(베드)에서만 올라오는 항목이 있으면 그쪽이 부품 사이 0.5 틈에 서포트가 끼지 않아 좋습니다. Z 오프셋 등 나머지는 기본값 그대로 둡니다.</p></div>
       </div>
     </section>
     <section class="sec">
@@ -61,7 +61,7 @@ export function printPageHtml({ wave, leaves }) {
       <div class="card"><ol class="isteps">
         <li><b>출력 전</b>: 베드 위 이물질을 치우고 수평(레벨링) 상태를 확인합니다. 필라멘트 종류를 확인하고 노즐을 예열해 필라멘트가 잘 나오는지 봅니다.</li>
         <li><b>첫 층</b>을 지켜봅니다. 베드에 고르게 붙지 않으면 바로 멈추고 베드를 정리한 뒤 다시 시작합니다.</li>
-        <li><b>출력 후</b>: 베드가 식은 뒤 스크레이퍼로 떼어 냅니다(손 쪽으로 밀지 않기). 니퍼 · 롱노즈로 <b>서포트와 브림</b>을 깨끗이 제거합니다.</li>
+        <li><b>출력 후</b>: 베드가 식은 뒤 스크레이퍼로 떼어 냅니다(손 쪽으로 밀지 않기). 니퍼 · 롱노즈로 <b>서포트와 래프트</b>을 깨끗이 제거합니다.</li>
         <li>틈 사이 찌꺼기를 빼고 부품② 를 <b>살살</b> 움직여 봅니다. 처음에 뻑뻑하면 조금씩 돌려 풀고, 힘으로 꺾지 않습니다.</li>
         <li><b>정리</b>: 베드 · 노즐 주변 찌꺼기, 공구를 정리하고 장비를 시험 전 상태로 둡니다.</li></ol></div>
     </section>
@@ -77,7 +77,7 @@ export function printPageHtml({ wave, leaves }) {
         <div class="card p3-warn"><h3>감점 · 실격이 되기 쉬운 것</h3><ul class="p3-check bad">
           <li>비번호가 없거나 도면과 다른 곳에 있음</li>
           <li>두 부품이 붙어 <b>움직이지 않음</b></li>
-          <li>서포트 · 브림이 남아 있음</li>
+          <li>서포트 · 래프트가 남아 있음</li>
           <li>STL 단위 실수로 크기가 다름</li>
           <li>저장 위치 · 파일 이름이 지시와 다름</li>
           <li>시간 안에 출력이 끝나지 않음</li></ul></div>

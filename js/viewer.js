@@ -11,7 +11,7 @@ export function mountViewer(host, d) {
     <div class="v3d-bar">
       <button class="btn sm on" data-m="asm">조립</button><button class="btn sm" data-m="exp">분해</button>
       <button class="btn sm" data-m="p1">부품①</button><button class="btn sm" data-m="p2">부품②</button>
-      <button class="btn sm" data-m="xr" title="부품① 을 반투명하게">투명</button></div>
+      <button class="btn sm" data-m="xr" title="부품① 을 반투명하게">투명</button>${d.orient ? '<button class="btn sm" data-m="out" title="추천 출력 방향으로 바닥에 놓기">출력 방향</button>' : ''}</div>
     <div class="v3d-legend"><i class="c1"></i>부품① <i class="c2"></i>부품②</div>
     <div class="v3d-hint">드래그: 회전 · 휠/핀치: 확대 · 오른쪽 드래그(두 손가락): 이동</div></div>`;
   const canvas = host.querySelector('canvas');
@@ -30,6 +30,10 @@ export function mountViewer(host, d) {
   const meshes = [];
   let alive = true, raf = 0, explode = 0, target = 0, mode = 'asm', xr = false;
   let dir = new THREE.Vector3(0, 1, 0), dist = 30;
+  // 출력 방향: 모델에서 아래로 갈 방향(d.orient.key, 예 '-x')을 화면 아래(-Y)로 돌리고 바닥판을 보여 줌
+  const pivot = new THREE.Group(); scene.add(pivot);
+  const qOut = new THREE.Quaternion(), qId = new THREE.Quaternion();
+  let grid = null, outT = 0, outK = 0;
 
   const resize = () => {
     const w = canvas.clientWidth || 600, h = canvas.clientHeight || 400;
@@ -45,11 +49,11 @@ export function mountViewer(host, d) {
       g.computeVertexNormals();
       const m = new THREE.Mesh(g, i ? mat2 : mat1);
       const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), new THREE.LineBasicMaterial({ color: 0x2f3b43, transparent: true, opacity: 0.45 }));
-      const grp = new THREE.Group(); grp.add(m, e); scene.add(grp); meshes.push(grp);
+      const grp = new THREE.Group(); grp.add(m, e); pivot.add(grp); meshes.push(grp);
     });
-    const box = new THREE.Box3().setFromObject(scene);
+    const box = new THREE.Box3().setFromObject(pivot);
     const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
-    scene.children.forEach((o) => { if (o.isGroup) o.position.sub(c); });
+    meshes.forEach((o) => o.position.sub(c));
     // 분해 방향: 부품② 중심 - 부품① 중심 (없으면 위)
     const b1 = new THREE.Box3().setFromObject(meshes[0]).getCenter(new THREE.Vector3());
     const b2 = new THREE.Box3().setFromObject(meshes[1]).getCenter(new THREE.Vector3());
@@ -59,6 +63,23 @@ export function mountViewer(host, d) {
     const r = Math.max(sz.x, sz.y, sz.z);
     camera.position.set(r * 1.3, r * 1.1, r * 1.9); camera.near = r / 50; camera.far = r * 50; camera.updateProjectionMatrix();
     controls.target.set(0, 0, 0); controls.update();
+    if (d.orient) {
+      const k = d.orient.key, v = new THREE.Vector3();
+      v.setComponent('xyz'.indexOf(k[1]), k[0] === '+' ? 1 : -1);
+      qOut.setFromUnitVectors(v, new THREE.Vector3(0, -1, 0));
+      pivot.quaternion.copy(qOut); pivot.updateMatrixWorld(true);
+      const ob = new THREE.Box3().setFromObject(pivot);
+      pivot.quaternion.identity(); pivot.updateMatrixWorld(true);
+      const gs = Math.ceil(Math.max(ob.max.x - ob.min.x, ob.max.z - ob.min.z) / 10 + 3) * 10;
+      grid = new THREE.Group();
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(gs, gs), new THREE.MeshBasicMaterial({ color: 0xcfe6c8, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+      plate.rotation.x = -Math.PI / 2;
+      const gh = new THREE.GridHelper(gs, gs / 10, 0x6f9a68, 0x9cbf95);
+      gh.position.y = 0.02;
+      grid.add(plate, gh);
+      grid.position.set((ob.min.x + ob.max.x) / 2, ob.min.y - 0.05, (ob.min.z + ob.max.z) / 2);
+      grid.visible = false; scene.add(grid);
+    }
     resize(); loop();
   }).catch(() => {
     if (alive) host.querySelector('.v3d').insertAdjacentHTML('beforeend', '<div class="v3d-err">3D 파일을 불러오지 못했습니다.</div>');
@@ -69,6 +90,7 @@ export function mountViewer(host, d) {
     meshes[0].visible = mode !== 'p2';
     meshes[1].visible = mode !== 'p1';
     target = mode === 'exp' ? 1 : 0;
+    outT = mode === 'out' ? 1 : 0;
     mat1.opacity = xr ? 0.35 : 1; mat1.depthWrite = !xr;
     host.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === mode || (b.dataset.m === 'xr' && xr)));
   };
@@ -82,6 +104,9 @@ export function mountViewer(host, d) {
     raf = requestAnimationFrame(loop);
     explode += (target - explode) * 0.12;
     if (meshes[1]?.userData.base) meshes[1].position.copy(meshes[1].userData.base).addScaledVector(dir, explode * dist);
+    outK += (outT - outK) * 0.1;
+    pivot.quaternion.slerpQuaternions(qId, qOut, outK);
+    if (grid) { grid.visible = outK > 0.02; grid.children[0].material.opacity = 0.55 * outK; }
     controls.update();
     renderer.render(scene, camera);
   }
